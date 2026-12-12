@@ -28,19 +28,23 @@
     mic: ['মাইক্ৰফোন কাম কৰা নাই', 'The microphone is not working. Please check it and try again.'],
     lang: ['এই ফোনত অসমীয়া কথা বুজি নাপায়', 'Assamese voice is not available on this phone. You can type instead.'],
     unsupported: ['Chrome ব্যৱহাৰ কৰক', 'Voice does not work in this browser. Please open this page in Chrome. You can type instead.'],
-    translate: ['অনুবাদ কৰিব পৰা নগ\'ল', 'Could not translate. Please check the internet and try again.']
+    translate: ['অনুবাদ কৰিব পৰা নগ\'ল', 'Could not translate. Please check the internet and try again.'],
+    asr: ['কথাখিনি বুজিব পৰা নগ\'ল', 'Could not understand the recording. Please try again, or type instead.']
   };
-  var lastText = '', lastConf;
+  var lastText = '', lastConf, lastAudio = null, audioFailed = false;
   function showMsg(key) {
     var m = MSG[key];
     els.msg.textContent = '';
     var b = document.createElement('b'); b.textContent = m[0];
     els.msg.appendChild(b); els.msg.appendChild(document.createTextNode(m[1]));
-    if ((key === 'translate' || key === 'network') && lastText) {
+    var retry = null;
+    if (audioFailed && lastAudio && (key === 'asr' || key === 'network')) retry = function () { sendAudio(lastAudio); };
+    else if ((key === 'translate' || key === 'network') && lastText) retry = function () { process(lastText, lastConf); };
+    if (retry) {
       var rb = document.createElement('button');
       rb.type = 'button'; rb.id = 'retryBtn'; rb.className = 'btn primary'; rb.style.marginTop = '10px'; rb.style.width = '100%';
       rb.textContent = 'আকৌ চেষ্টা কৰক · Try again';
-      rb.addEventListener('click', function () { process(lastText, lastConf); });
+      rb.addEventListener('click', retry);
       els.msg.appendChild(rb);
     }
     els.msg.classList.add('show');
@@ -51,7 +55,7 @@
   function setState(s) {
     state = s;
     els.mic.classList.toggle('listening', s === 'listening');
-    els.mic.classList.toggle('busy', s === 'translating');
+    els.mic.classList.toggle('busy', s === 'translating' || s === 'hearing');
     els.mic.disabled = false;
     if (s === 'idle') {
       var has = !!lastEnglish;
@@ -62,12 +66,16 @@
       els.micBig.textContent = 'শুনি আছোঁ';
       els.micSmall.textContent = 'Tap when you finish';
       els.mic.setAttribute('aria-label', 'Listening. Tap to finish.');
+    } else if (s === 'hearing') {
+      els.micBig.textContent = 'বুজি আছোঁ';
+      els.micSmall.textContent = 'Reading your words…';
+      els.mic.disabled = true;
     } else {
       els.micBig.textContent = 'অনুবাদ হৈ আছে';
       els.micSmall.textContent = 'Translating…';
       els.mic.disabled = true;
     }
-    els.again.disabled = !lastEnglish || s === 'translating';
+    els.again.disabled = !lastEnglish || s === 'translating' || s === 'hearing';
     els.clear.disabled = !lastEnglish && !els.heard.textContent;
   }
 
@@ -113,6 +121,7 @@
     els.engCard.hidden = true; els.english.textContent = ''; els.badge.textContent = ''; els.alt.hidden = true;
     els.hint.hidden = false; hideMsg(); els.stage.classList.remove('compact');
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+    cancelRecording();
     setState('idle');
   }
 
@@ -145,7 +154,7 @@
   function process(text, conf) {
     text = window.Engine.cleanAs(text);
     if (!text) return;
-    lastText = text; lastConf = conf;
+    lastText = text; lastConf = conf; audioFailed = false;
     hideMsg();
     showHeard(text, false);
     // never leave the previous English on screen next to a new sentence
@@ -211,9 +220,117 @@
     els.histClear.hidden = !h.length;
   }
 
+  // ---------- listening through Bhashini ----------
+  // Record her voice, turn it into 16 kHz mono WAV, and let api/asr.js send it to Bhashini.
+  // Chrome's own Assamese recognizer below stays as the fallback.
+  var useServer = false, recorder = null, recStream = null, recChunks = [], recSafety = null, recCancelled = false;
+  var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder &&
+    (window.AudioContext || window.webkitAudioContext) && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
+
+  function checkServer() {
+    if (!canRecord || !window.fetch) return;
+    fetch('api/asr', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) { useServer = !!(d && d.configured); }, function () { useServer = false; });
+  }
+
+  function stopStream() {
+    if (recStream) { try { recStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+    recStream = null;
+  }
+  function stopRecording() { clearTimeout(recSafety); try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) {} }
+  function cancelRecording() { if (recorder && recorder.state !== 'inactive') { recCancelled = true; stopRecording(); } }
+
+  function startRecording() {
+    hideMsg();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    setState('listening');
+    navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function (s) {
+        recStream = s; recChunks = []; recCancelled = false;
+        try { recorder = new MediaRecorder(s); } catch (e) { stopStream(); useServer = false; setState('idle'); startListening(); return; }
+        recorder.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
+        recorder.onstop = function () {
+          clearTimeout(recSafety);
+          stopStream();
+          if (recCancelled) { recCancelled = false; setState('idle'); return; }
+          sendAudio(new Blob(recChunks, { type: recorder.mimeType || 'audio/webm' }));
+        };
+        recorder.start();
+        recSafety = setTimeout(stopRecording, 25000);
+      }, function (err) {
+        var n = err && err.name;
+        showMsg(n === 'NotAllowedError' || n === 'SecurityError' ? 'denied' : 'mic');
+        setState('idle');
+      });
+  }
+
+  function sendAudio(blob) {
+    lastAudio = blob; audioFailed = false;
+    hideMsg();
+    setState('hearing');
+    if (!navigator.onLine) { audioFailed = true; showMsg('network'); setState('idle'); return; }
+    toWavBase64(blob).then(function (b64) {
+      return fetch('api/asr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: b64 }) });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status)); return d; });
+    }).then(function (d) {
+      var t = String(d.text || '').trim();
+      if (!t) { showMsg('nospeech'); showHeard('', false); setState('idle'); return; }
+      lastAudio = null;
+      process(t);
+    }).catch(function (e) {
+      if (e && e.message === 'short') { showMsg('nospeech'); setState('idle'); return; }
+      audioFailed = true;
+      showMsg(navigator.onLine ? 'asr' : 'network');
+      setState('idle');
+    });
+  }
+
+  // decode whatever the phone recorded (webm/ogg/mp4), mix to mono, resample to 16 kHz, write WAV
+  function toWavBase64(blob) {
+    var read = blob.arrayBuffer ? blob.arrayBuffer() : new Promise(function (res, rej) {
+      var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = rej; fr.readAsArrayBuffer(blob);
+    });
+    return read.then(function (buf) {
+      var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+      return new Promise(function (res, rej) { ac.decodeAudioData(buf, res, rej); }).then(function (ab) {
+        try { ac.close(); } catch (e) {}
+        var len = Math.ceil(ab.duration * 16000);
+        if (len < 8000) throw new Error('short'); // under half a second
+        var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OAC(1, len, 16000);
+        var src = oc.createBufferSource(); src.buffer = ab; src.connect(oc.destination); src.start(0);
+        return oc.startRendering();
+      }, function (e) { try { ac.close(); } catch (x) {} throw e; });
+    }).then(function (r) { return wavBase64(r.getChannelData(0), 16000); });
+  }
+
+  function wavBase64(samples, rate) {
+    var peak = 0, i;
+    for (i = 0; i < samples.length; i++) { var a = Math.abs(samples[i]); if (a > peak) peak = a; }
+    if (peak < 0.01) throw new Error('short'); // silence
+    var gain = peak < 0.5 ? 0.9 / peak : 1; // lift a quiet voice
+    var n = samples.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    function str(o, s) { for (var k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, n * 2, true);
+    for (i = 0; i < n; i++) {
+      var x = Math.max(-1, Math.min(1, samples[i] * gain));
+      v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true);
+    }
+    var bytes = new Uint8Array(buf), bin = '';
+    for (i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+
   // ---------- listening ----------
   function startListening() {
-    if (state === 'translating') return;
+    if (state === 'translating' || state === 'hearing') return;
+    if (useServer) {
+      if (state === 'listening') stopRecording(); else startRecording();
+      return;
+    }
     if (state === 'listening') { try { rec.stop(); } catch (e) {} return; }
     hideMsg();
     if (!SR) { showMsg('unsupported'); els.typeBox.open = true; return; }
@@ -265,13 +382,13 @@
   });
   els.histClear.addEventListener('click', function () { save('hist', []); renderHist(); });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { try { if (rec && state === 'listening') rec.abort(); } catch (e) {} if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+    if (document.hidden) { cancelRecording(); try { if (rec && state === 'listening') rec.abort(); } catch (e) {} if ('speechSynthesis' in window) speechSynthesis.cancel(); }
   });
   window.addEventListener('offline', function () { showMsg('network'); });
   window.addEventListener('online', hideMsg);
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = function () {};
 
-  renderVoice(); renderHist(); renderGloss(); setState('idle');
+  renderVoice(); renderHist(); renderGloss(); setState('idle'); checkServer();
   if (!SR) { els.mic.setAttribute('title', 'Voice is not supported in this browser'); }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
