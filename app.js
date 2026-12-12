@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  var VERSION = 'v8';
   var $ = function (id) { return document.getElementById(id); };
   var els = {
     mic: $('mic'), micBig: $('micBig'), micSmall: $('micSmall'), hint: $('hint'), msg: $('msg'),
@@ -118,11 +119,9 @@
     if (b) els.badge.appendChild(b);
     if (r.showAlt) { els.alt.hidden = false; els.altText.textContent = r.showAlt; } else { els.alt.hidden = true; els.altText.textContent = ''; }
     els.clear.disabled = false;
-    // if the answer would sit under the bottom bar, scroll it to the top of the screen
+    // bring "You said" and the English to the top of the scrolling area
     requestAnimationFrame(function () {
-      try {
-        els.heardCard.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      } catch (err) {}
+      try { els.heardCard.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) {}
     });
   }
 
@@ -178,6 +177,7 @@
       showResult(r);
       setState('idle');
       r.text = text; remember(r);
+      els.hint.classList.add('seen');
       if (voiceOn) speak(r.en);
     }).catch(function () {
       showMsg(navigator.onLine ? 'translate' : 'network');
@@ -259,6 +259,7 @@
     navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       .then(function (s) {
         recPending = false;
+        micWorked();
         recStream = s; recChunks = [];
         if (recCancelled) { recCancelled = false; stopStream(); setState('idle'); return; } // Stop pressed before the mic was ready
         try { recorder = new MediaRecorder(s); } catch (e) { stopStream(); useServer = false; setState('idle'); startListening(); return; }
@@ -413,6 +414,7 @@
   });
   window.addEventListener('offline', function () { showMsg('network'); });
   window.addEventListener('online', hideMsg);
+  // Chrome loads its voices late; listening for them makes getVoices() fill in
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = function () {};
 
   // ---------- download (install the app on the phone) ----------
@@ -427,33 +429,41 @@
     installEvt.userChoice.then(function (c) { if (c && c.outcome === 'accepted') els.install.hidden = true; installEvt = null; }, function () {});
   });
 
-  // ---------- microphone permission: ask on first open, explain when blocked ----------
-  var VERSION = 'v7';
+  // ---------- microphone permission ----------
+  // The box shows only until the mic has worked once, or when it is blocked. Android may hand out
+  // "only this time" grants, so the browser can say "prompt" again next launch: that alone is no
+  // reason to show the box again, since tapping Start asks anyway.
+  var micState = 'prompt';
   function showPerm(st) {
-    var label = { granted: 'allowed', denied: 'blocked', prompt: 'not asked yet' }[st] || st;
-    $('status').textContent = VERSION + ' · Mic: ' + label + (useServer ? ' · Bhashini' : '');
-    els.permCard.hidden = st === 'granted';
+    micState = st;
+    var label = { granted: 'allowed', denied: 'blocked', prompt: load('micOk', false) ? 'asks each time' : 'not asked yet' }[st] || st;
+    $('status').textContent = VERSION + ' · Mic: ' + label;
+    var show = st === 'denied' || (st === 'prompt' && !load('micOk', false));
+    els.permCard.hidden = !show;
     els.permHelp.hidden = st !== 'denied';
     if (st === 'denied') { try { els.permCard.scrollIntoView({ block: 'start' }); } catch (e) {} }
   }
+  function micWorked() { save('micOk', true); if (micState !== 'granted') showPerm('granted'); }
   function askMic() {
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
     els.permBtn.disabled = true;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
       s.getTracks().forEach(function (t) { t.stop(); });
-      save('micOk', true); showPerm('granted'); hideMsg();
+      micWorked(); hideMsg();
     }, function () { showPerm('denied'); }).then(function () { els.permBtn.disabled = false; });
   }
   els.permBtn.addEventListener('click', askMic);
   function checkMic() {
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
-    if (navigator.permissions && navigator.permissions.query) {
-      navigator.permissions.query({ name: 'microphone' }).then(function (p) {
-        showPerm(p.state);
-        p.onchange = function () { showPerm(p.state); };
-      }, function () { showPerm(load('micOk', false) ? 'granted' : 'prompt'); });
-    } else showPerm(load('micOk', false) ? 'granted' : 'prompt');
+    var fallback = function () { showPerm(load('micOk', false) ? 'granted' : 'prompt'); };
+    if (!(navigator.permissions && navigator.permissions.query)) return fallback();
+    navigator.permissions.query({ name: 'microphone' }).then(function (p) {
+      showPerm(p.state);
+      p.onchange = function () { showPerm(p.state); };
+    }, fallback);
   }
+  if (load('hist', []).length) els.hint.classList.add('seen');
+
   renderVoice(); renderHist(); renderGloss(); setState('idle'); checkServer(); checkMic();
   if (!SR) { els.mic.setAttribute('title', 'Voice is not supported in this browser'); }
 

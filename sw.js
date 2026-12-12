@@ -1,4 +1,4 @@
-const CACHE = 'as2en-v7';
+const CACHE = 'as2en-v8';
 const SHELL = ['./', 'index.html', 'app.js', 'engine.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
