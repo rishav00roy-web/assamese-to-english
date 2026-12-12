@@ -1,0 +1,282 @@
+[
+ {
+  "as": "আপুনি কেনে আছে?",
+  "en": "How are you doing?",
+  "hien": "How are you?",
+  "bnen": "how are you",
+  "fHi": 0.8,
+  "fBn": 0.8
+ },
+ {
+  "as": "মই ভাত খাইছোঁ",
+  "en": "I'm eating rice",
+  "hien": "i am eating rice",
+  "bnen": "i am eating rice",
+  "fHi": 0.75,
+  "fBn": 0.75
+ },
+ {
+  "as": "আজি বতৰ বৰ ভাল",
+  "en": "The weather is very good today",
+  "hien": "the weather is very nice today",
+  "bnen": "Today the weather is very good",
+  "fHi": 0.75,
+  "fBn": 1
+ },
+ {
+  "as": "এইটোৰ দাম কিমান?",
+  "en": "How much does this cost?",
+  "hien": "How much does this cost?",
+  "bnen": "How much does this cost?",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "ডাক্তৰ ক'ত আছে?",
+  "en": "Where is the doctor?",
+  "hien": "where is the doctor?",
+  "bnen": "where is the doctor",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "মোক এগিলাচ পানী দিয়ক",
+  "en": "Give me a glass of water",
+  "hien": "give me a glass of water",
+  "bnen": "Give a glass of water",
+  "fHi": 1,
+  "fBn": 0.86
+ },
+ {
+  "as": "মোৰ ডিঙিত বিষ হৈছে",
+  "en": "I have a sore throat",
+  "hien": "i have a sore throat",
+  "bnen": "I have a sore throat",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "কালি মই বজাৰলৈ গৈছিলোঁ",
+  "en": "Yesterday I went to the market",
+  "hien": "yesterday i went to the market",
+  "bnen": "I went to the market yesterday",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "আপুনি অসমীয়া কথা ক'ব পাৰেনে?",
+  "en": "Can you speak Assamese?",
+  "hien": "Can you speak Assamese?",
+  "bnen": "Can you speak Assamese?",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "মোৰ ফোনটো কাম কৰা নাই",
+  "en": "My phone is not working",
+  "hien": "my phone is not working",
+  "bnen": "My phone is not working",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "শনিবাৰ, ১২ ডিচেম্বৰ, ২০২৬",
+  "en": "Saturday, December 12,",
+  "hien": "Saturday, December 12,",
+  "bnen": "Saturday, December 12,",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "এখন দেশ, অজস্ৰ কণ্ঠ।",
+  "en": "One country, many voices.",
+  "hien": "One country, many voices.",
+  "bnen": "One country, many voices.",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "সত্যমেৱ জয়তে ২৪: অসম, উত্তৰ-পূব, ভাৰত আ",
+  "en": "Satyamev Jayate 24: News from Assam, North East, India and the world",
+  "hien": "Satyamev Jayate 24: News from Assam, North East, India and the world",
+  "bnen": "Satyameva Jayate 24: News from Assam, North East, India and the World",
+  "fHi": 1,
+  "fBn": 0.89
+ },
+ {
+  "as": "চাওক: ভূপেন হাজৰিকাৰ শতবাৰ্ষিকী সামৰণি অ",
+  "en": "See: Prime Minister Narendra Modi's speech at the closing ceremony of Bhupen Hazarika's centenary",
+  "hien": "Watch: Prime Minister Narendra Modi's speech at the closing ceremony of Bhupen Hazarika's centenary",
+  "bnen": "Watch: Prime Minister Narendra Modi's speech at Bhupen Hazarika's centenary closing ceremony",
+  "fHi": 0.92,
+  "fBn": 0.92
+ },
+ {
+  "as": "শিলচৰৰ ওচৰৰ ডলুত ২,০১৪ কোটি টকাৰ নতুন বি",
+  "en": "The Center has approved a new Rs 2,014 crore airport at Dolu near Shillong",
+  "hien": "Center has approved a new airport worth Rs 2,014 crore at Dolu near Shillong.",
+  "bnen": "Center approves Rs 2,014 crore new airport at Dolu near Shillong",
+  "fHi": 0.96,
+  "fBn": 0.87
+ },
+ {
+  "as": "অসম আৰু উত্তৰ-পূবৰ দিনটোৰ আটাইতকৈ গুৰুত্",
+  "en": "The most important news of the day in Assam and the North East, once every morning, in Assamese or English.",
+  "hien": "The day's most important news from Assam and North East, once every morning, in Assamese or English.",
+  "bnen": "Assam and North East most important news of the day, once every morning, in Assamese or English.",
+  "fHi": 0.96,
+  "fBn": 1
+ },
+ {
+  "as": "গৌসমূহ গ্ৰাম্য ফাউণ্ডেশ্যনৰ এক ডিজিটেল ব",
+  "en": "Cows is a digital news venture of the Rural Foundation.",
+  "hien": "Cowes is a digital news enterprise of the Rural Foundation.",
+  "bnen": "Garu is a digital news initiative of Grameen Foundation.",
+  "fHi": 0.67,
+  "fBn": 0.5
+ },
+ {
+  "as": "দিল্লীত সামৰণি পৰিল ভূপেন হাজৰিকাৰ জন্ম ",
+  "en": "Bhupen Hazarika's birth centenary ends in Delhi; Usha Mangeshkar received the first National Award in her name",
+  "hien": "Bhupen Hazarika's birth centenary ends in Delhi; The first national award was in the name of Usha Mangeshkar",
+  "bnen": "Bhupen Hazarika's birth centenary ends in Delhi; Usha Mangeshkar got the first National Award in her name",
+  "fHi": 0.93,
+  "fBn": 0.93
+ },
+ {
+  "as": "আয়ুষ্মান অসমৰ বাবে ২০০ কোটি আৰু বিনামূল",
+  "en": "The Cabinet approved Rs 200 crore for Ayushman Assam and Rs 108.81 crore for free college admission",
+  "hien": "Cabinet approves Rs 200 crore for Ayushman Assam and Rs 108.81 crore for free college admissions",
+  "bnen": "Cabinet approves Rs 200 crore for Ayushman Assam and Rs 108.81 crore for free college admissions",
+  "fHi": 0.86,
+  "fBn": 0.86
+ },
+ {
+  "as": "তিনিচুকীয়া–গুৱাহাটী ৰেলপথত সঘনাই কল কাট",
+  "en": "TRAI tests frequent banana cuts on Tinsukia-Guwahati railway line",
+  "hien": "TRAI conducts trial of continuous banana cutting on Tinsukia-Guwahati railway line",
+  "bnen": "TRAI conducts frequent banana cutting checks on Tinsukia-Guwahati railway line",
+  "fHi": 0.63,
+  "fBn": 0.74
+ },
+ {
+  "as": "অসম মন্ত্ৰীসভাৰ অনুমোদিত ছখন নতুন পৌৰসভা",
+  "en": "Majuli is one of the six new municipalities approved by the Assam Cabinet",
+  "hien": "Majuli is one of the six new municipalities approved by the Assam Cabinet",
+  "bnen": "Majuli is one of the six new municipalities approved by the Assam Cabinet",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "অসম, উত্তৰ-পূব, ভাৰত, বিশ্ব",
+  "en": "Assam, North East, India, World",
+  "hien": "Assam, North East, India, World",
+  "bnen": "Assam, North East, India, World",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "গুৱাহাটীৰ ৰেডিছন ব্লুত পাঞ্জাবী খাদ্য উৎ",
+  "en": "Punjabi Food Festival '1942 – A Punjabi Love Story' at Radisson Blu, Guwahati",
+  "hien": "Punjabi Food Festival '1942 - A Punjabi Love Story' at Radisson Blu, Guwahati",
+  "bnen": "Punjabi Food Festival '1942 - A Punjabi Love Story' at Radisson Blu, Guwahati",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "গাজাত ধুমুহা আৰু প্ৰচণ্ড বৰষুণৰ সংহাৰ : ",
+  "en": "Gaza: 11-day-old baby dies of hypothermia, floods inundate thousands of shelters",
+  "hien": "Gaza: 11-day-old child dies of hypothermia, thousands of shelters submerged in flood",
+  "bnen": "Gaza: 11-day-old baby dies of hypothermia, floods inundate thousands of shelters",
+  "fHi": 0.73,
+  "fBn": 1
+ },
+ {
+  "as": "ভূপেন হাজৰিকা কোন আছিল? সুধাকণ্ঠৰ এক চমু",
+  "en": "Who was Bhupen Hazarika? A brief introduction to Sudhakanth",
+  "hien": "Who was Bhupen Hazarika? Brief introduction of Sudhakant",
+  "bnen": "Who was Bhupen Hazarika? Brief introduction of Sudhakanta",
+  "fHi": 0.83,
+  "fBn": 0.83
+ },
+ {
+  "as": "ছেৱা সেতুত অনলাইনত চৰকাৰী প্ৰমাণপত্ৰৰ বা",
+  "en": "How to apply for government certificate online at Seva Setu",
+  "hien": "How to apply online for government certificate on Seva Setu",
+  "bnen": "How to Apply for Govt Certificate Online in Seva Setu",
+  "fHi": 1,
+  "fBn": 0.86
+ },
+ {
+  "as": "হাউলী ৰাস মহোৎসৱৰ লটাৰীৰ ফলাফল ঘোষণা, বি",
+  "en": "The results of the Hauli Ras Festival lottery have been announced",
+  "hien": "Holi Raas Festival lottery results have been declared",
+  "bnen": "Hawli Raas Festival Lottery Result Declared",
+  "fHi": 0.63,
+  "fBn": 0.29
+ },
+ {
+  "as": "অসম ৰাইফলছৰ সঞ্চালক প্ৰধানৰ সেনা সেৱা বা",
+  "en": "Director General of Assam Rifles wishes the Army Services Corps Day",
+  "hien": "Director General of Assam Rifles wishes Army Service Corps Day",
+  "bnen": "Director General of Assam Rifles congratulated Army Service Corps Day",
+  "fHi": 0.89,
+  "fBn": 0.78
+ },
+ {
+  "as": "শিৱসাগৰ আৰু আলোত ‘Mero Maya India Tour 2",
+  "en": "Musician Naalayak will be bringing ‘Mero Maya India Tour 2026’ to Shivsagar and Alot",
+  "hien": "Musician Nalayak will bring 'Mero Maya India Tour 2026' to Sivasagar and Alot",
+  "bnen": "Musician Nalayek brings 'Mero Maya India Tour 2026' to Shivsagar and Alo",
+  "fHi": 0.7,
+  "fBn": 0.64
+ },
+ {
+  "as": "লোক নিৱাসত অসমসহ চাৰিখন ৰাজ্যৰ প্ৰতিষ্ঠা",
+  "en": "Four states including Assam celebrate their foundation days at Lok Niwas",
+  "hien": "Four states including Assam celebrated their foundation day at Lok Niwas",
+  "bnen": "Four states, including Assam, celebrate their foundation day at Lok Niwas",
+  "fHi": 0.8,
+  "fBn": 0.9
+ },
+ {
+  "as": "মণিপুৰৰ ঐতিহাসিক মাপাল কাংজেইবুঙত অসম ৰা",
+  "en": "Assam Rifles exhibition polo match at historic Mapal Kanjeibung in Manipur",
+  "hien": "Assam Rifles Exhibition Polo Match at Historic Mapal Kanjibung, Manipur",
+  "bnen": "Assam Rifles exhibition polo match at historic Mapal Kanjibung, Manipur",
+  "fHi": 0.89,
+  "fBn": 0.89
+ },
+ {
+  "as": "আয়ুষ্মান অসম: কোন যোগ্য আৰু কাৰ্ড কেনেক",
+  "en": "Ayushman Assam: Who is eligible and how to get the card",
+  "hien": "Ayushman Assam: Who is eligible and how to get the card",
+  "bnen": "Ayushman Assam: Who is Eligible and How to Get Card",
+  "fHi": 1,
+  "fBn": 1
+ },
+ {
+  "as": "পাশ্চাত্য বাদ্যযন্ত্ৰত বিহুৰ সুৰৰ যাদু! ",
+  "en": "The magic of Bihu tunes on Western instruments! Sunita Bhuyan is a violinist from Assam who has broken the traditional boundaries of classical music",
+  "hien": "The magic of Bihu tunes on western instruments! Sunita Bhuiyan is a violinist from Assam who has broken the traditional boundaries of classical music",
+  "bnen": "The magic of Bihu's melody in the western instruments! Sunita Bhuiyan is a violinist from Assam who has broken the traditional boundaries of classical music",
+  "fHi": 0.94,
+  "fBn": 0.85
+ },
+ {
+  "as": "তিনিচুকীয়াত বৰষুণৰ আশংকাত চিন্তিত কৃষক,",
+  "en": "Farmers in Tinsukia are worried about rain, paddy is still ripe in the fields",
+  "hien": "Farmers worried due to rain in Tinsukia, paddy is still ripe in the fields",
+  "bnen": "Farmers in Tinsukia are worried about the rains, paddy is still ripe in the fields",
+  "fHi": 0.89,
+  "fBn": 0.89
+ },
+ {
+  "as": "মণিপুৰৰ ৪০০ কোটি টকীয়া পঞ্জি বিনিয়োগ ক",
+  "en": "A woman accused of a Rs 400 crore Panji investment scam in Manipur has been arrested in Delhi",
+  "hien": "Woman accused in Manipur's Rs 400 crore Panaji investment scam arrested in Delhi",
+  "bnen": "A woman accused in the Rs 400 crore panji investment scam in Manipur has been arrested in Delhi",
+  "fHi": 0.8,
+  "fBn": 1
+ }
+]

@@ -1,0 +1,12 @@
+[
+ {"as":"আপুনি কেনে আছে?","kw":["how","you"]},
+ {"as":"মই ভাত খাইছোঁ","kw":["eaten","rice"]},
+ {"as":"আজি বতৰ বৰ ভাল","kw":["weather","good"]},
+ {"as":"এইটোৰ দাম কিমান?","kw":["price","how much","cost"]},
+ {"as":"ডাক্তৰ ক'ত আছে?","kw":["doctor","where"]},
+ {"as":"মোক এগিলাচ পানী দিয়ক","kw":["water","glass"]},
+ {"as":"মোৰ ডিঙিত বিষ হৈছে","kw":["throat","pain","sore"]},
+ {"as":"কালি মই বজাৰলৈ গৈছিলোঁ","kw":["yesterday","market"]},
+ {"as":"আপুনি অসমীয়া কথা ক'ব পাৰেনে?","kw":["assamese","speak"]},
+ {"as":"মোৰ ফোনটো কাম কৰা নাই","kw":["phone","not working","doesn't work"]}
+]
