@@ -1,9 +1,10 @@
-import json, sys, time, re
+import json, sys, time, re, os
+HERE = os.path.dirname(os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
 
 URL = 'http://localhost:8765/index.html'
-PHR = json.load(open('/home/claude/work/tests/phrases.json', encoding='utf8'))
-CONV = [c['as'] for c in json.load(open('/home/claude/work/tests/conv.json', encoding='utf8'))]
+PHR = json.load(open(os.path.join(HERE, 'phrases.json'), encoding='utf8'))
+CONV = [c['as'] for c in json.load(open(os.path.join(HERE, 'conv.json'), encoding='utf8'))]
 ALL = CONV + PHR
 SHOTS = '/tmp/shots/'
 import os; os.makedirs(SHOTS, exist_ok=True)

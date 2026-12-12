@@ -60,7 +60,6 @@
 
   #engCard{border-top:6px solid var(--green2);scroll-margin-top:14px;padding-top:14px}
   #english{font-size:clamp(28px,8vw,40px);line-height:1.3;font-weight:800;min-height:50px;word-break:break-word}
-  .placeholder{color:#6b766e;font-weight:500}
   .badge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px;font-size:17px;font-weight:700;margin-top:12px}
   .badge svg{flex:none}
   .badge.ok{background:var(--okbg);color:var(--green)}
@@ -93,6 +92,7 @@
   .btn:disabled{opacity:.4}
   .btn.primary{background:var(--green2);border-color:var(--green2);color:#fff;width:100%}
   .btn.primary small{color:#e9fff3}
+  .retry{margin-top:10px}
 
   #msg{display:none;background:var(--amberbg);border:2px solid #f1c27b;color:#5e3205;border-radius:18px;padding:14px 16px;font-size:19px;line-height:1.45}
   #msg.show{display:block}
@@ -131,6 +131,18 @@
   .steps li{font-size:17px}
   @media (max-height:700px){#hint .en,.steps li small{display:none}.talk{min-height:78px}}
   @media (max-width:440px){header h1{font-size:18px}header h1 small{display:none}.logo{width:40px;height:40px}}
+  #installBtn{min-width:78px}
+  #installBtn .dl{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+  #installBtn .dl small{font-size:11px;font-weight:600;opacity:.95}
+  .perm{border:3px solid #f1c27b;background:#fffaf0;display:flex;flex-direction:column;gap:12px}
+  .perm-head{display:flex;gap:12px;align-items:center;font-size:19px;line-height:1.35}
+  .perm-head small{display:block;font-size:15px;color:var(--muted);font-weight:500}
+  .perm-ic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--amberbg);color:var(--amber);display:grid;place-items:center}
+  .perm-ic svg{width:24px;height:24px}
+  #permHelp{font-size:16px;line-height:1.5;color:#5e3205}
+  #permHelp ol{margin:6px 0;padding-left:20px}
+  #permHelp li{margin-bottom:4px}
+  #permHelp small{display:block;color:var(--muted);font-size:14px}
   .sr{position:absolute;left:-9999px}
 </style>
 </head>
@@ -143,7 +155,7 @@
   </div>
   <button id="installBtn" class="iconbtn" type="button" hidden aria-label="Install app on this phone">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
-    <span>ডাউনলোড</span>
+    <span class="dl"><span>ডাউনলোড</span><small>Download</small></span>
   </button>
   <button id="voiceBtn" class="iconbtn" type="button" aria-pressed="true" aria-label="Read English aloud: on">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
@@ -154,6 +166,21 @@
 <main>
   <div id="scroll">
   <div id="msg" role="alert"></div>
+
+  <section id="permCard" class="card perm" hidden>
+    <div class="perm-head"><span class="perm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></span>
+      <span><b>মাইক্ৰফোনৰ অনুমতি দিয়ক</b><small>Allow the microphone so the app can hear you</small></span></div>
+    <button class="btn primary" type="button" id="permBtn">অনুমতি দিয়ক<small>Allow microphone</small></button>
+    <div id="permHelp" hidden>
+      <b>মাইক্ৰফোন বন্ধ হৈ আছে।</b>
+      <ol>
+        <li>এপৰ আইকন দীঘলকৈ টিপক → <b>App info</b> → <b>Permissions</b> → <b>Microphone</b> → <b>Allow</b></li>
+        <li>নহ'লে Chrome-ত <b>⋮</b> → <b>Settings</b> → <b>Site settings</b> → <b>Microphone</b> → এই এপ → <b>Allow</b></li>
+        <li>ফোনৰ <b>Settings</b> → <b>Apps</b> → <b>Chrome</b> → <b>Permissions</b> → <b>Microphone</b> → <b>Allow</b></li>
+      </ol>
+      <small>The microphone is blocked. Allow it in one of these places: the app's App info, Permissions; or Chrome's Site settings, Microphone; or the phone's Settings, Apps, Chrome, Permissions, Microphone. Then press the button again.</small>
+    </div>
+  </section>
 
   <div id="hint" class="card" aria-live="polite">
     <span class="as">অসমীয়াত কওক, ইংৰাজীত পঢ়ক।</span>

@@ -7,11 +7,13 @@
     badge: $('badge'), alt: $('alt'), altText: $('altText'), again: $('againBtn'), clear: $('clearBtn'),
     voice: $('voiceBtn'), voiceTxt: $('voiceTxt'), typed: $('typed'), typedBtn: $('typedBtn'),
     typeBox: $('typeBox'), fixBtn: $('fixBtn'), glList: $('glList'), glA: $('glA'), glE: $('glE'), glAdd: $('glAdd'),
-    typeBox: $('typeBox'), stage: $('stage'), histList: $('histList'), histClear: $('histClear'), histBox: $('histBox'), wave: $('wave')
+    stage: $('stage'), histList: $('histList'), histClear: $('histClear'), wave: $('wave'),
+    stop: $('stopBtn'), stopSmall: $('stopSmall'), install: $('installBtn'),
+    permCard: $('permCard'), permBtn: $('permBtn'), permHelp: $('permHelp')
   };
 
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var state = 'idle'; // idle | listening | translating
+  var state = 'idle'; // idle | listening | hearing (Bhashini) | translating
   var rec = null, finalText = '', interimText = '', finalConf, errKind = '', safety = null;
   var lastEnglish = '';
   var voiceOn = load('voiceOn', true);
@@ -22,18 +24,20 @@
 
   // ---------- messages (Assamese + English) ----------
   var MSG = {
-    denied: ['মাইক্ৰফোনৰ অনুমতি দিয়ক', 'The microphone is blocked. Please allow Microphone for this app in the phone settings, then try again.'],
+    denied: ['মাইক্ৰফোনৰ অনুমতি দিয়ক', 'The microphone is blocked. Use the yellow box above to allow it, then try again.'],
     nospeech: ['কোনো শব্দ শুনা নগ\'ল', 'I did not hear anything. Please hold the phone closer and try again.'],
     network: ['ইণ্টাৰনেট নাই', 'No internet. Please connect to the internet and try again.'],
     mic: ['মাইক্ৰফোন কাম কৰা নাই', 'The microphone is not working. Please check it and try again.'],
     lang: ['এই ফোনত অসমীয়া কথা বুজি নাপায়', 'Assamese voice is not available on this phone. You can type instead.'],
     unsupported: ['Chrome ব্যৱহাৰ কৰক', 'Voice does not work in this browser. Please open this page in Chrome. You can type instead.'],
     translate: ['অনুবাদ কৰিব পৰা নগ\'ল', 'Could not translate. Please check the internet and try again.'],
-    asr: ['কথাখিনি বুজিব পৰা নগ\'ল', 'Could not understand the recording. Please try again, or type instead.']
+    asr: ['কথাখিনি বুজিব পৰা নগ\'ল', 'Could not understand the recording. Please try again, or type instead.'],
+    install: ['ফোনত এপ ৰাখক', 'In Chrome, tap the ⋮ menu at the top right, then "Install app" or "Add to Home screen".']
   };
   var lastText = '', lastConf, lastAudio = null, audioFailed = false;
   function showMsg(key) {
     var m = MSG[key];
+    if (key === 'denied') showPerm('denied');
     els.msg.textContent = '';
     var b = document.createElement('b'); b.textContent = m[0];
     els.msg.appendChild(b); els.msg.appendChild(document.createTextNode(m[1]));
@@ -42,7 +46,7 @@
     else if ((key === 'translate' || key === 'network') && lastText) retry = function () { process(lastText, lastConf); };
     if (retry) {
       var rb = document.createElement('button');
-      rb.type = 'button'; rb.id = 'retryBtn'; rb.className = 'btn primary'; rb.style.marginTop = '10px'; rb.style.width = '100%';
+      rb.type = 'button'; rb.id = 'retryBtn'; rb.className = 'btn primary retry';
       rb.textContent = 'আকৌ চেষ্টা কৰক · Try again';
       rb.addEventListener('click', retry);
       els.msg.appendChild(rb);
@@ -53,7 +57,7 @@
 
   // ---------- UI state ----------
   // green Start button and red Stop button: never the same button, so a double tap cannot undo itself
-  var stopBtn = $('stopBtn'), stopSmall = $('stopSmall'), tick = null, startedAt = 0;
+  var tick = null, startedAt = 0;
   var MAX_SEC = 30;
   function setState(s) {
     state = s;
@@ -61,7 +65,7 @@
     els.mic.classList.toggle('busy', s === 'translating' || s === 'hearing');
     els.mic.disabled = false;
     els.mic.hidden = s === 'listening';
-    stopBtn.hidden = s !== 'listening';
+    els.stop.hidden = s !== 'listening';
     if (s === 'idle') {
       var has = !!lastEnglish;
       els.micBig.textContent = has ? 'আকৌ কওক' : 'কথা কওক';
@@ -71,10 +75,10 @@
       startedAt = Date.now();
       var upd = function () {
         var sec = Math.floor((Date.now() - startedAt) / 1000);
-        stopSmall.textContent = 'Stop · 0:' + (sec < 10 ? '0' : '') + Math.min(sec, 99);
+        els.stopSmall.textContent = 'Stop · 0:' + (sec < 10 ? '0' : '') + Math.min(sec, 99);
       };
       upd(); tick = setInterval(upd, 500);
-      try { stopBtn.focus({ preventScroll: true }); } catch (e) {}
+      try { els.stop.focus({ preventScroll: true }); } catch (e) {}
     } else if (s === 'hearing') {
       els.micBig.textContent = 'বুজি আছোঁ';
       els.micSmall.textContent = 'Reading your words…';
@@ -106,7 +110,6 @@
     lastEnglish = r.en;
     els.engCard.hidden = false;
     els.english.textContent = r.en;
-    els.english.classList.remove('placeholder');
     els.badge.textContent = '';
     var b = document.createElement('span');
     if (r.level === 'unchecked') { b = null; }
@@ -393,7 +396,7 @@
 
   // ---------- events ----------
   els.mic.addEventListener('click', startTalking);
-  stopBtn.addEventListener('click', stopTalking);
+  els.stop.addEventListener('click', stopTalking);
   els.again.addEventListener('click', function () { speak(lastEnglish); });
   els.clear.addEventListener('click', resetView);
   els.voice.addEventListener('click', function () {
@@ -413,19 +416,42 @@
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = function () {};
 
   // ---------- download (install the app on the phone) ----------
-  var installBtn = $('installBtn'), installEvt = null;
-  MSG.install = ['ফোনত এপ ৰাখক', 'In Chrome, tap the ⋮ menu at the top right, then "Install app" or "Add to Home screen".'];
+  var installEvt = null;
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
-  if (!standalone) installBtn.hidden = false;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; installBtn.hidden = false; });
-  window.addEventListener('appinstalled', function () { installEvt = null; installBtn.hidden = true; hideMsg(); });
-  installBtn.addEventListener('click', function () {
+  if (!standalone) els.install.hidden = false;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; els.install.hidden = false; });
+  window.addEventListener('appinstalled', function () { installEvt = null; els.install.hidden = true; hideMsg(); });
+  els.install.addEventListener('click', function () {
     if (!installEvt) { showMsg('install'); return; }
     installEvt.prompt();
-    installEvt.userChoice.then(function (c) { if (c && c.outcome === 'accepted') installBtn.hidden = true; installEvt = null; }, function () {});
+    installEvt.userChoice.then(function (c) { if (c && c.outcome === 'accepted') els.install.hidden = true; installEvt = null; }, function () {});
   });
 
-  renderVoice(); renderHist(); renderGloss(); setState('idle'); checkServer();
+  // ---------- microphone permission: ask on first open, explain when blocked ----------
+  function showPerm(st) {
+    els.permCard.hidden = st === 'granted';
+    els.permHelp.hidden = st !== 'denied';
+    if (st === 'denied') { try { els.permCard.scrollIntoView({ block: 'start' }); } catch (e) {} }
+  }
+  function askMic() {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
+    els.permBtn.disabled = true;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      s.getTracks().forEach(function (t) { t.stop(); });
+      save('micOk', true); showPerm('granted'); hideMsg();
+    }, function () { showPerm('denied'); }).then(function () { els.permBtn.disabled = false; });
+  }
+  els.permBtn.addEventListener('click', askMic);
+  function checkMic() {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'microphone' }).then(function (p) {
+        showPerm(p.state);
+        p.onchange = function () { showPerm(p.state); };
+      }, function () { showPerm(load('micOk', false) ? 'granted' : 'prompt'); });
+    } else showPerm(load('micOk', false) ? 'granted' : 'prompt');
+  }
+  renderVoice(); renderHist(); renderGloss(); setState('idle'); checkServer(); checkMic();
   if (!SR) { els.mic.setAttribute('title', 'Voice is not supported in this browser'); }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
