@@ -4,10 +4,13 @@
 //   BHASHINI_API_KEY      (Udyat "My Profile" -> ulcaApiKey)
 //   BHASHINI_PIPELINE_ID  (optional, defaults to the MeitY pipeline)
 //   BHASHINI_ASR_SERVICE  (optional, force one ASR serviceId)
+//   BHASHINI_INFERENCE_KEY (optional, Udyat "Inference" key: works alone, or as backup if the config call fails)
 'use strict';
 
 const CONFIG_URL = 'https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline';
 const DEFAULT_PIPELINE = '64392f96daac500b55c543cd';
+const INFER_URL = 'https://dhruva-api.bhashini.gov.in/services/inference/pipeline';
+const DEFAULT_ASR = 'bhashini/ai4bharat/conformer-multilingual-asr'; // lists Assamese
 const MAX_B64 = 3 * 1024 * 1024; // about 90 s of 16 kHz WAV; Vercel's body limit is 4.5 MB
 
 let cached = null; // { at, url, authName, authValue, serviceId }
@@ -17,7 +20,8 @@ function env() {
     userId: process.env.BHASHINI_USER_ID || '',
     apiKey: process.env.BHASHINI_API_KEY || '',
     pipelineId: process.env.BHASHINI_PIPELINE_ID || DEFAULT_PIPELINE,
-    service: process.env.BHASHINI_ASR_SERVICE || ''
+    service: process.env.BHASHINI_ASR_SERVICE || '',
+    inferenceKey: process.env.BHASHINI_INFERENCE_KEY || ''
   };
 }
 
@@ -47,8 +51,24 @@ async function postJson(fetchFn, url, headers, body, ms) {
 }
 
 // Step 1 (Bhashini "pipeline config"): which ASR service serves Assamese, and where to call it.
+// Without the config call: Udyat also shows a ready inference key, used straight on the compute URL.
+function directConfig(e) {
+  return { at: Date.now(), url: INFER_URL, authName: 'Authorization', authValue: e.inferenceKey, serviceId: e.service || DEFAULT_ASR, direct: true };
+}
+
 async function getConfig(fetchFn, e) {
   if (cached && Date.now() - cached.at < 60 * 60 * 1000) return cached;
+  if (!(e.userId && e.apiKey)) return (cached = directConfig(e));
+  try {
+    return await configCall(fetchFn, e);
+  } catch (err) {
+    if (!e.inferenceKey) throw err;
+    console.error('bhashini config failed, using inference key:', err.message);
+    return (cached = directConfig(e));
+  }
+}
+
+async function configCall(fetchFn, e) {
   const d = await postJson(fetchFn, CONFIG_URL, { userID: e.userId, ulcaApiKey: e.apiKey }, {
     pipelineTasks: [{ taskType: 'asr', config: { language: { sourceLanguage: 'as' } } }],
     pipelineRequestConfig: { pipelineId: e.pipelineId }
@@ -94,19 +114,21 @@ function sameSite(req) {
   try { return new URL(origin).host === req.headers.host; } catch (e) { return false; }
 }
 
+function isConfigured(e) { return !!((e.userId && e.apiKey) || e.inferenceKey); }
+
 async function handler(req, res, fetchFn) {
   fetchFn = fetchFn || fetch;
   const e = env();
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
-    return res.status(200).json({ configured: !!(e.userId && e.apiKey) });
+    return res.status(200).json({ configured: isConfigured(e) });
   }
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'method' });
   }
   if (!sameSite(req)) return res.status(403).json({ error: 'origin' });
-  if (!e.userId || !e.apiKey) return res.status(503).json({ error: 'notconfigured' });
+  if (!isConfigured(e)) return res.status(503).json({ error: 'notconfigured' });
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (x) { body = null; } }

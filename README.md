@@ -16,6 +16,7 @@ In Vercel, Settings, Environment Variables, add:
 - `BHASHINI_API_KEY`: ulcaApiKey from the same page
 - `BHASHINI_PIPELINE_ID` (optional): defaults to the MeitY pipeline `64392f96daac500b55c543cd`
 - `BHASHINI_ASR_SERVICE` (optional): force one ASR serviceId
+- `BHASHINI_INFERENCE_KEY` (optional): the Inference key from Udyat. Works on its own, and is the backup if the config call fails
 
 Redeploy after adding them. Bhashini's docs limit these APIs to proof-of-concept use.
 

@@ -98,5 +98,37 @@ const CONFIG = {
   assert.strictEqual(res.code, 502);
   assert.deepStrictEqual(res.body, { error: 'asr' });
 
+  // inference key alone: no config call, straight to the compute URL with the default Assamese service
+  delete process.env.BHASHINI_USER_ID; delete process.env.BHASHINI_API_KEY;
+  process.env.BHASHINI_INFERENCE_KEY = 'IK';
+  mod._reset(); calls = [];
+  res = fakeRes();
+  await mod.handler({ method: 'GET', headers: {} }, res, fetchOk);
+  assert.deepStrictEqual(res.body, { configured: true });
+  res = fakeRes();
+  await mod.handler({ method: 'POST', headers: {}, body: { audio: 'UklGRg==' } }, res, fetchOk);
+  assert.strictEqual(res.code, 200);
+  assert.strictEqual(calls.length, 1);
+  assert.ok(calls[0].url.includes('dhruva-api.bhashini.gov.in'));
+  assert.strictEqual(calls[0].headers.Authorization, 'IK');
+  assert.strictEqual(calls[0].body.pipelineTasks[0].config.serviceId, 'bhashini/ai4bharat/conformer-multilingual-asr');
+
+  // all keys set but config call fails: falls back to the inference key
+  process.env.BHASHINI_USER_ID = 'U'; process.env.BHASHINI_API_KEY = 'K';
+  mod._reset(); calls = [];
+  const fetchCfgDown = async (url, opt) => {
+    calls.push({ url, headers: opt.headers });
+    if (url.includes('getModelsPipeline')) return reply(500, {});
+    return reply(200, { pipelineResponse: [{ output: [{ source: 'হয়' }] }] });
+  };
+  res = fakeRes();
+  console.error = () => {};
+  await mod.handler({ method: 'POST', headers: {}, body: { audio: 'UklGRg==' } }, res, fetchCfgDown);
+  console.error = origErr;
+  assert.strictEqual(res.code, 200);
+  assert.strictEqual(res.body.text, 'হয়');
+  assert.strictEqual(calls[1].headers.Authorization, 'IK');
+  delete process.env.BHASHINI_INFERENCE_KEY;
+
   console.log('asr_test: all passed');
 })().catch((e) => { console.error(e); process.exit(1); });
