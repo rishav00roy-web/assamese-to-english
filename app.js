@@ -52,20 +52,29 @@
   function hideMsg() { els.msg.classList.remove('show'); }
 
   // ---------- UI state ----------
+  // green Start button and red Stop button: never the same button, so a double tap cannot undo itself
+  var stopBtn = $('stopBtn'), stopSmall = $('stopSmall'), tick = null, startedAt = 0;
+  var MAX_SEC = 30;
   function setState(s) {
     state = s;
-    els.mic.classList.toggle('listening', s === 'listening');
+    clearInterval(tick);
     els.mic.classList.toggle('busy', s === 'translating' || s === 'hearing');
     els.mic.disabled = false;
+    els.mic.hidden = s === 'listening';
+    stopBtn.hidden = s !== 'listening';
     if (s === 'idle') {
       var has = !!lastEnglish;
-      els.micBig.textContent = has ? 'আকৌ কওক' : 'কওক';
-      els.micSmall.textContent = has ? 'Speak again' : 'Tap and speak';
-      els.mic.setAttribute('aria-label', 'Speak Assamese');
+      els.micBig.textContent = has ? 'আকৌ কওক' : 'কথা কওক';
+      els.micSmall.textContent = has ? 'Talk again' : 'Start talking';
+      els.mic.setAttribute('aria-label', 'Start talking in Assamese');
     } else if (s === 'listening') {
-      els.micBig.textContent = 'শুনি আছোঁ';
-      els.micSmall.textContent = 'Tap when you finish';
-      els.mic.setAttribute('aria-label', 'Listening. Tap to finish.');
+      startedAt = Date.now();
+      var upd = function () {
+        var sec = Math.floor((Date.now() - startedAt) / 1000);
+        stopSmall.textContent = 'Stop · 0:' + (sec < 10 ? '0' : '') + Math.min(sec, 99);
+      };
+      upd(); tick = setInterval(upd, 500);
+      try { stopBtn.focus({ preventScroll: true }); } catch (e) {}
     } else if (s === 'hearing') {
       els.micBig.textContent = 'বুজি আছোঁ';
       els.micSmall.textContent = 'Reading your words…';
@@ -109,8 +118,7 @@
     // if the answer would sit under the bottom bar, scroll it to the top of the screen
     requestAnimationFrame(function () {
       try {
-        var e = els.engCard.getBoundingClientRect(), m = els.mic.getBoundingClientRect();
-        if (e.bottom > m.top - 8) els.engCard.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        els.heardCard.scrollIntoView({ block: 'start', behavior: 'smooth' });
       } catch (err) {}
     });
   }
@@ -223,13 +231,13 @@
   // ---------- listening through Bhashini ----------
   // Record her voice, turn it into 16 kHz mono WAV, and let api/asr.js send it to Bhashini.
   // Chrome's own Assamese recognizer below stays as the fallback.
-  var useServer = false, recorder = null, recStream = null, recChunks = [], recSafety = null, recCancelled = false;
+  var useServer = false, serverReady = Promise.resolve(), recPending = false, recorder = null, recStream = null, recChunks = [], recSafety = null, recCancelled = false;
   var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder &&
     (window.AudioContext || window.webkitAudioContext) && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
 
   function checkServer() {
     if (!canRecord || !window.fetch) return;
-    fetch('api/asr', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; })
+    serverReady = fetch('api/asr', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; })
       .then(function (d) { useServer = !!(d && d.configured); }, function () { useServer = false; });
   }
 
@@ -238,15 +246,18 @@
     recStream = null;
   }
   function stopRecording() { clearTimeout(recSafety); try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) {} }
-  function cancelRecording() { if (recorder && recorder.state !== 'inactive') { recCancelled = true; stopRecording(); } }
+  function cancelRecording() { if (recPending) { recCancelled = true; return; } if (recorder && recorder.state !== 'inactive') { recCancelled = true; stopRecording(); } }
 
   function startRecording() {
     hideMsg();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     setState('listening');
+    recPending = true; recCancelled = false; recorder = null;
     navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       .then(function (s) {
-        recStream = s; recChunks = []; recCancelled = false;
+        recPending = false;
+        recStream = s; recChunks = [];
+        if (recCancelled) { recCancelled = false; stopStream(); setState('idle'); return; } // Stop pressed before the mic was ready
         try { recorder = new MediaRecorder(s); } catch (e) { stopStream(); useServer = false; setState('idle'); startListening(); return; }
         recorder.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
         recorder.onstop = function () {
@@ -256,8 +267,9 @@
           sendAudio(new Blob(recChunks, { type: recorder.mimeType || 'audio/webm' }));
         };
         recorder.start();
-        recSafety = setTimeout(stopRecording, 25000);
+        recSafety = setTimeout(stopRecording, MAX_SEC * 1000);
       }, function (err) {
+        recPending = false;
         var n = err && err.name;
         showMsg(n === 'NotAllowedError' || n === 'SecurityError' ? 'denied' : 'mic');
         setState('idle');
@@ -325,13 +337,24 @@
   }
 
   // ---------- listening ----------
-  function startListening() {
-    if (state === 'translating' || state === 'hearing') return;
+  function startTalking() {
+    if (state !== 'idle') return;
+    els.mic.disabled = true; // no second start while we check
+    serverReady.then(function () {
+      if (state !== 'idle') return;
+      if (useServer) startRecording(); else startListening();
+    });
+  }
+  function stopTalking() {
+    if (state !== 'listening') return;
+    if (Date.now() - startedAt < 700) return; // a quick double tap on Start must not stop at once
     if (useServer) {
-      if (state === 'listening') stopRecording(); else startRecording();
-      return;
-    }
-    if (state === 'listening') { try { rec.stop(); } catch (e) {} return; }
+      if (recPending) { recCancelled = true; return; }
+      stopRecording();
+    } else { try { rec.stop(); } catch (e) {} }
+  }
+
+  function startListening() {
     hideMsg();
     if (!SR) { showMsg('unsupported'); els.typeBox.open = true; return; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -364,12 +387,13 @@
     try {
       rec.start();
       setState('listening');
-      safety = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 25000);
+      safety = setTimeout(function () { try { rec.stop(); } catch (e) {} }, MAX_SEC * 1000);
     } catch (e) { setState('idle'); showMsg('mic'); }
   }
 
   // ---------- events ----------
-  els.mic.addEventListener('click', startListening);
+  els.mic.addEventListener('click', startTalking);
+  stopBtn.addEventListener('click', stopTalking);
   els.again.addEventListener('click', function () { speak(lastEnglish); });
   els.clear.addEventListener('click', resetView);
   els.voice.addEventListener('click', function () {

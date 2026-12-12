@@ -16,16 +16,17 @@
     --shadow:0 1px 2px rgba(40,35,20,.06),0 6px 20px rgba(40,35,20,.07);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  [hidden]{display:none !important}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
     font-family:"Noto Sans Bengali","Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  body{display:flex;flex-direction:column;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding-top:env(safe-area-inset-top)}
   button{font:inherit;cursor:pointer}
   :focus-visible{outline:3px solid #1d7a52;outline-offset:3px}
 
   /* gamosa band: red and white, a small nod to home */
   .band{height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 22px,#fff 22px 30px,var(--red) 30px 34px,#fff 34px 42px)}
 
-  header{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;max-width:640px;width:100%;margin:0 auto}
+  header{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px 8px;max-width:640px;width:100%;margin:0 auto}
   .brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
   .logo{flex:none;width:46px;height:46px;border-radius:14px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;line-height:1}
   header h1{font-size:20px;margin:0;color:var(--ink);font-weight:800;line-height:1.2}
@@ -36,7 +37,10 @@
   .iconbtn[aria-pressed="false"]{color:var(--muted);background:#ece7da;box-shadow:none}
   #installBtn{background:var(--green);color:#fff}
 
-  main{flex:1;display:flex;flex-direction:column;padding:6px 16px 16px;gap:14px;max-width:640px;width:100%;margin:0 auto}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:640px;width:100%;margin:0 auto}
+  /* everything except the buttons scrolls here, so the page itself never scrolls */
+  #scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:4px 14px 12px}
+  #scroll > *{flex:none}
   .card{background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow)}
   .label{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:6px}
 
@@ -64,30 +68,25 @@
   #alt{margin-top:12px;font-size:19px;line-height:1.4;color:var(--ink);border-top:2px dashed var(--line);padding-top:12px}
   #alt .label{margin-bottom:2px}
 
-  /* the big button */
-  #stage{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:auto;
-    background:linear-gradient(to bottom,rgba(246,242,233,0),var(--bg) 24px);padding:24px 0 calc(8px + env(safe-area-inset-bottom));margin-bottom:-8px}
-  #mic{width:min(60vw,230px);height:min(60vw,230px);border-radius:50%;border:none;background:var(--green);color:#fff;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-    box-shadow:0 0 0 10px rgba(20,87,59,.12),0 14px 30px rgba(20,87,59,.35);transition:transform .12s,background .2s,box-shadow .2s;font-weight:700}
-  #mic:active{transform:scale(.96)}
-  #mic svg{width:64px;height:64px}
-  #mic .big{font-size:30px;line-height:1.15}
-  #mic .small{font-size:16px;font-weight:600;opacity:.92}
-  .txt{display:flex;flex-direction:column;align-items:center;gap:4px}
-  #mic.listening{background:var(--red);animation:pulse 1.3s infinite}
-  #mic.busy{background:#6b6257;box-shadow:0 0 0 10px rgba(107,98,87,.12)}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.5)}70%{box-shadow:0 0 0 30px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
-  @media (prefers-reduced-motion:reduce){#mic.listening{animation:none;box-shadow:0 0 0 10px rgba(180,35,24,.25)}}
-  #stage.compact{gap:10px}
-  #stage.compact #mic{width:100%;height:84px;border-radius:42px;flex-direction:row;gap:14px;box-shadow:0 8px 20px rgba(20,87,59,.3)}
-  #stage.compact #mic.listening{box-shadow:none}
-  #stage.compact #mic svg{width:40px;height:40px;flex:none}
-  #stage.compact .txt{align-items:flex-start;gap:0}
-  #stage.compact #mic .big{font-size:26px}
-  #stage.compact #mic .small{font-size:15px}
-  .row{display:flex;gap:12px;width:100%}
+  /* the buttons: always at the bottom, always the same place */
+  #stage{flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));
+    background:var(--bg);border-top:1px solid var(--line)}
+  .talk{width:100%;min-height:92px;border:none;border-radius:26px;color:#fff;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;
+    padding:10px 18px;font-weight:700;transition:transform .1s,background .2s;touch-action:manipulation;user-select:none}
+  .talk:active{transform:scale(.98)}
+  .talk svg{width:44px;height:44px;flex:none}
+  .talk .txt{display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left}
+  .talk .big{font-size:28px;line-height:1.15}
+  .talk .small{font-size:16px;font-weight:600;opacity:.95}
+  #mic{background:var(--green);box-shadow:0 8px 20px rgba(20,87,59,.3)}
+  #mic.busy,#mic:disabled{background:#6b6257;box-shadow:none}
+  #stopBtn{background:var(--red);box-shadow:0 0 0 0 rgba(180,35,24,.5);animation:pulse 1.4s infinite}
+  #stopBtn .sq{width:34px;height:34px;border-radius:8px;background:#fff;flex:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.55)}70%{box-shadow:0 0 0 14px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
+  @media (prefers-reduced-motion:reduce){#stopBtn{animation:none}}
+  .row{display:flex;gap:10px;width:100%}
   #stage:not(.compact) .row{display:none}
+  #stage .row .btn{min-height:52px;font-size:17px}
 
   .btn{flex:1;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;padding:8px 10px;line-height:1.2}
   .btn small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
@@ -125,8 +124,13 @@
   #glList li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px}
   #histClear{margin-top:12px;min-height:48px;font-size:16px;width:calc(100% - 36px)}
 
-  footer{padding:8px 16px 16px;text-align:center;color:#5c675f;font-size:14px}
-  @media (max-width:400px){header h1{font-size:18px}header h1 small{display:none}.logo{width:40px;height:40px}}
+  footer{flex:none;padding:4px 0 4px;text-align:center;color:#5c675f;font-size:14px}
+  #hint{padding:14px 16px}
+  #hint .as{font-size:20px}
+  .steps{margin-top:10px;gap:8px}
+  .steps li{font-size:17px}
+  @media (max-height:700px){#hint .en,.steps li small{display:none}.talk{min-height:78px}}
+  @media (max-width:440px){header h1{font-size:18px}header h1 small{display:none}.logo{width:40px;height:40px}}
   .sr{position:absolute;left:-9999px}
 </style>
 </head>
@@ -148,15 +152,16 @@
 </header>
 
 <main>
+  <div id="scroll">
   <div id="msg" role="alert"></div>
 
   <div id="hint" class="card" aria-live="polite">
     <span class="as">অসমীয়াত কওক, ইংৰাজীত পঢ়ক।</span>
     <span class="en">Speak Assamese, read the English.</span>
     <ol class="steps">
-      <li><span class="n">১</span><span>সেউজীয়া <b>কওক</b> বুটামটো টিপক<small>Press the green button</small></span></li>
+      <li><span class="n">১</span><span>সেউজীয়া <b>কথা কওক</b> টিপক<small>Press the green Start button</small></span></li>
       <li><span class="n">২</span><span>অসমীয়াত কথা কওক<small>Speak in Assamese</small></span></li>
-      <li><span class="n">৩</span><span>শেষ হ'লে আকৌ টিপক<small>Press again when you finish</small></span></li>
+      <li><span class="n">৩</span><span>শেষ হ'লে ৰঙা <b>বন্ধ কৰক</b> টিপক<small>Press the red Stop button</small></span></li>
     </ol>
   </div>
 
@@ -172,18 +177,6 @@
     <div id="badge"></div>
     <div id="alt" hidden><div class="label">Another way to read it</div><div id="altText"></div></div>
   </section>
-
-  <div id="stage">
-    <button id="mic" type="button" aria-label="Speak Assamese">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>
-      <span class="txt"><span class="big" id="micBig">কওক</span>
-      <span class="small" id="micSmall">Tap and speak</span></span>
-    </button>
-    <div class="row">
-      <button class="btn" type="button" id="againBtn" disabled>আকৌ শুনক<small>Hear it again</small></button>
-      <button class="btn" type="button" id="clearBtn" disabled>মচক<small>Clear</small></button>
-    </div>
-  </div>
 
   <div class="more">
     <details id="typeBox">
@@ -207,8 +200,25 @@
       <button id="histClear" class="btn" type="button">সকলো মচক<small>Delete all</small></button>
     </details>
   </div>
+  <footer>Needs internet. Nothing is saved online.</footer>
+  </div>
+  <div id="stage">
+    <div class="row">
+      <button class="btn" type="button" id="againBtn" disabled>আকৌ শুনক<small>Hear it again</small></button>
+      <button class="btn" type="button" id="clearBtn" disabled>মচক<small>Clear</small></button>
+    </div>
+    <button id="mic" class="talk" type="button" aria-label="Start talking in Assamese">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>
+      <span class="txt"><span class="big" id="micBig">কথা কওক</span>
+      <span class="small" id="micSmall">Start talking</span></span>
+    </button>
+    <button id="stopBtn" class="talk" type="button" hidden aria-label="Stop recording">
+      <span class="sq" aria-hidden="true"></span>
+      <span class="txt"><span class="big">বন্ধ কৰক</span><span class="small" id="stopSmall">Stop</span></span>
+    </button>
+  </div>
+
 </main>
-<footer>Needs internet. Nothing is saved online.</footer>
 
 <script src="engine.js"></script>
 <script src="app.js"></script>
