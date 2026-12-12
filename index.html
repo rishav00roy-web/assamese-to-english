@@ -11,89 +11,138 @@
 <title>Assamese to English</title>
 <style>
   :root{
-    --bg:#f1f6f1; --ink:#17201a; --muted:#4d5a50; --green:#14573b; --green2:#1d7a52;
-    --amber:#b45309; --amberbg:#fff0d6; --okbg:#e3f4ea; --red:#c2410c; --card:#ffffff; --line:#d3e0d4;
+    --bg:#f6f2e9; --ink:#1b211c; --muted:#4f5a51; --green:#14573b; --green2:#1d7a52; --greenbg:#e4f1e8;
+    --amber:#9a4a06; --amberbg:#fff0d6; --okbg:#e3f4ea; --red:#b42318; --card:#ffffff; --line:#e2dccd;
+    --shadow:0 1px 2px rgba(40,35,20,.06),0 6px 20px rgba(40,35,20,.07);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
-    font-family:system-ui,-apple-system,"Noto Sans","Noto Sans Bengali","Segoe UI",Roboto,sans-serif}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans Bengali","Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   body{display:flex;flex-direction:column;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-  header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
-  header h1{font-size:20px;margin:0;color:var(--green);font-weight:700;line-height:1.25}
-  header h1 small{display:block;font-size:14px;font-weight:500;color:var(--muted)}
-  .iconbtn{border:2px solid var(--line);background:var(--card);border-radius:14px;min-width:56px;height:56px;font-size:15px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);font-weight:600}
-  .iconbtn svg{width:26px;height:26px}
-  .iconbtn[aria-pressed="false"]{opacity:.55}
-  main{flex:1;display:flex;flex-direction:column;padding:8px 16px 16px;gap:14px;max-width:640px;width:100%;margin:0 auto}
-  .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid #1d7a52;outline-offset:3px}
+
+  /* gamosa band: red and white, a small nod to home */
+  .band{height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 22px,#fff 22px 30px,var(--red) 30px 34px,#fff 34px 42px)}
+
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;max-width:640px;width:100%;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+  .logo{flex:none;width:46px;height:46px;border-radius:14px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;line-height:1}
+  header h1{font-size:20px;margin:0;color:var(--ink);font-weight:800;line-height:1.2}
+  header h1 small{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:2px}
+  .iconbtn{flex:none;border:none;background:var(--card);box-shadow:var(--shadow);border-radius:16px;min-width:60px;height:60px;padding:0 8px;font-size:13px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);font-weight:700}
+  .iconbtn svg{width:24px;height:24px}
+  .iconbtn[aria-pressed="false"]{color:var(--muted);background:#ece7da;box-shadow:none}
+  #installBtn{background:var(--green);color:#fff}
+
+  main{flex:1;display:flex;flex-direction:column;padding:6px 16px 16px;gap:14px;max-width:640px;width:100%;margin:0 auto}
+  .card{background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow)}
   .label{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:6px}
-  #heard{font-size:20px;line-height:1.5;min-height:30px;word-break:break-word;color:var(--muted)}
-  #heard.live{opacity:.7}
-  #heardCard{padding:12px 16px}
-  #fixBtn{margin-top:6px;min-height:44px;border:none;background:none;color:var(--green);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:6px 0;text-align:left;flex:none;width:auto}
-  #engCard{border-color:var(--green2);border-width:3px}
-  #english{font-size:clamp(28px,8vw,40px);line-height:1.3;font-weight:700;min-height:50px;word-break:break-word}
+
+  /* first screen: three steps */
+  #hint{padding:18px}
+  #hint .as{display:block;font-size:22px;font-weight:700;line-height:1.45;margin-bottom:4px}
+  #hint .en{display:block;font-size:16px;color:var(--muted);line-height:1.5}
+  .steps{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .steps li{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600;line-height:1.35}
+  .steps li small{display:block;font-size:14px;font-weight:500;color:var(--muted)}
+  .steps .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--greenbg);color:var(--green);display:grid;place-items:center;font-weight:800}
+
+  #heardCard{padding:14px 18px}
+  #heard{font-size:21px;line-height:1.55;min-height:30px;word-break:break-word;color:var(--ink)}
+  #heard.live{color:var(--muted)}
+  #fixBtn{margin-top:6px;min-height:44px;border:none;background:none;color:var(--green);font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:6px 0;text-align:left}
+
+  #engCard{border-top:6px solid var(--green2);scroll-margin-top:14px;padding-top:14px}
+  #english{font-size:clamp(28px,8vw,40px);line-height:1.3;font-weight:800;min-height:50px;word-break:break-word}
   .placeholder{color:#6b766e;font-weight:500}
-  #hint{font-size:17px;line-height:1.5;text-align:center;color:var(--muted);padding:6px 4px}
-  #hint .as{display:block;font-size:24px;color:var(--ink);margin-bottom:4px}
-  #hint b{color:var(--ink)}
-  #engCard{scroll-margin-top:14px}
-  .badge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px;font-size:17px;font-weight:700;margin-top:10px}
+  .badge{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px;font-size:17px;font-weight:700;margin-top:12px}
   .badge svg{flex:none}
   .badge.ok{background:var(--okbg);color:var(--green)}
   .badge.check{background:var(--amberbg);color:var(--amber)}
-  #alt{margin-top:10px;font-size:19px;line-height:1.4;color:var(--ink);border-top:2px dashed var(--line);padding-top:10px}
+  #alt{margin-top:12px;font-size:19px;line-height:1.4;color:var(--ink);border-top:2px dashed var(--line);padding-top:12px}
   #alt .label{margin-bottom:2px}
-  #stage{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:auto;padding-top:6px}
-  #mic{width:min(56vw,220px);height:min(56vw,220px);border-radius:50%;border:none;background:var(--green);color:#fff;
+
+  /* the big button */
+  #stage{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:auto;
+    background:linear-gradient(to bottom,rgba(246,242,233,0),var(--bg) 24px);padding:24px 0 calc(8px + env(safe-area-inset-bottom));margin-bottom:-8px}
+  #mic{width:min(60vw,230px);height:min(60vw,230px);border-radius:50%;border:none;background:var(--green);color:#fff;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-    box-shadow:0 10px 28px rgba(20,87,59,.38);transition:transform .12s, background .2s;font-weight:700}
+    box-shadow:0 0 0 10px rgba(20,87,59,.12),0 14px 30px rgba(20,87,59,.35);transition:transform .12s,background .2s,box-shadow .2s;font-weight:700}
   #mic:active{transform:scale(.96)}
   #mic svg{width:64px;height:64px}
-  #mic .big{font-size:30px;line-height:1.1}
-  #mic .small{font-size:16px;font-weight:600;opacity:.9}
-  .txt{display:flex;flex-direction:column;align-items:center;gap:6px}
-  #stage{position:sticky;bottom:0;z-index:5;background:linear-gradient(to bottom,rgba(241,246,241,0),var(--bg) 22px);padding:22px 0 calc(8px + env(safe-area-inset-bottom));margin-bottom:-8px}
-  #stage.compact{gap:8px}
-  #stage.compact #mic{width:100%;height:84px;border-radius:42px;flex-direction:row;gap:14px;box-shadow:0 6px 18px rgba(20,87,59,.3)}
+  #mic .big{font-size:30px;line-height:1.15}
+  #mic .small{font-size:16px;font-weight:600;opacity:.92}
+  .txt{display:flex;flex-direction:column;align-items:center;gap:4px}
+  #mic.listening{background:var(--red);animation:pulse 1.3s infinite}
+  #mic.busy{background:#6b6257;box-shadow:0 0 0 10px rgba(107,98,87,.12)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.5)}70%{box-shadow:0 0 0 30px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
+  @media (prefers-reduced-motion:reduce){#mic.listening{animation:none;box-shadow:0 0 0 10px rgba(180,35,24,.25)}}
+  #stage.compact{gap:10px}
+  #stage.compact #mic{width:100%;height:84px;border-radius:42px;flex-direction:row;gap:14px;box-shadow:0 8px 20px rgba(20,87,59,.3)}
+  #stage.compact #mic.listening{box-shadow:none}
   #stage.compact #mic svg{width:40px;height:40px;flex:none}
   #stage.compact .txt{align-items:flex-start;gap:0}
   #stage.compact #mic .big{font-size:26px}
   #stage.compact #mic .small{font-size:15px}
-  #stage.compact .btn{min-height:54px}
-  #mic.listening{background:var(--red);animation:pulse 1.3s infinite;box-shadow:0 10px 28px rgba(194,65,12,.4)}
-  #mic.busy{background:#6b6257;box-shadow:none}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(194,65,12,.5)}70%{box-shadow:0 0 0 34px rgba(194,65,12,0)}100%{box-shadow:0 0 0 0 rgba(194,65,12,0)}}
-  @media (prefers-reduced-motion:reduce){#mic.listening{animation:none}}
   .row{display:flex;gap:12px;width:100%}
   #stage:not(.compact) .row{display:none}
+
   .btn{flex:1;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;padding:8px 10px;line-height:1.2}
   .btn small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
   .btn:disabled{opacity:.4}
-  .btn.primary{background:var(--green2);border-color:var(--green2);color:#fff}
+  .btn.primary{background:var(--green2);border-color:var(--green2);color:#fff;width:100%}
   .btn.primary small{color:#e9fff3}
-  #msg{display:none;background:var(--amberbg);border:2px solid #f1c27b;color:#6b3a06;border-radius:16px;padding:14px 16px;font-size:19px;line-height:1.45}
+
+  #msg{display:none;background:var(--amberbg);border:2px solid #f1c27b;color:#5e3205;border-radius:18px;padding:14px 16px;font-size:19px;line-height:1.45}
   #msg.show{display:block}
   #msg b{display:block;margin-bottom:2px}
-  details{background:transparent;border:2px solid var(--line);border-radius:16px;padding:4px 16px}
-  details[open]{background:var(--card);padding:8px 16px 14px}
-  summary{font-size:16px;font-weight:600;color:var(--muted);min-height:44px;display:flex;align-items:center}
-  textarea{width:100%;font:inherit;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:10px;margin:10px 0 8px;min-height:90px;background:#fbfdfb}
-  .hist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
-  .hist li{border-top:2px solid var(--line);padding-top:10px}
+
+  /* the three extra sections */
+  .more{display:flex;flex-direction:column;background:var(--card);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+  details + details{border-top:1px solid var(--line)}
+  details[open]{padding-bottom:14px}
+  summary{list-style:none;display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 18px;font-size:18px;font-weight:700;color:var(--ink)}
+  summary::-webkit-details-marker{display:none}
+  summary small{display:block;font-size:14px;font-weight:500;color:var(--muted)}
+  summary .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--greenbg);color:var(--green);display:grid;place-items:center}
+  summary .ic svg{width:22px;height:22px}
+  summary .t{flex:1}
+  summary .chev{flex:none;width:22px;height:22px;color:var(--muted);transition:transform .2s}
+  details[open] .chev{transform:rotate(90deg)}
+  details > :not(summary){margin-left:18px;margin-right:18px}
+  textarea,.field{display:block;width:calc(100% - 36px);font:inherit;font-size:20px;border:2px solid var(--line);border-radius:14px;padding:12px;background:#fdfcf8;color:var(--ink)}
+  textarea{min-height:96px;margin-top:4px;margin-bottom:10px;resize:vertical}
+  .field{margin-bottom:10px}
+  textarea:focus,.field:focus{border-color:var(--green2);outline:none}
+  .note{font-size:16px;color:var(--muted);margin-top:0;margin-bottom:10px;line-height:1.5}
+  .hist{list-style:none;padding:0;margin-top:10px;margin-bottom:0;display:flex;flex-direction:column;gap:10px}
+  .hist li{border-top:1px solid var(--line);padding-top:10px}
   .hist .a{font-size:17px;color:var(--muted)}
   .hist .e{font-size:20px;font-weight:700}
-  .hist button{background:none;border:none;color:var(--green);font-size:15px;font-weight:700;padding:6px 0}
-  footer{padding:6px 16px 14px;text-align:center;color:#5c675f;font-size:14px}
+  .hist button{background:none;border:none;color:var(--green);font-size:15px;font-weight:700;padding:8px 0;min-height:40px}
+  #glList li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px}
+  #histClear{margin-top:12px;min-height:48px;font-size:16px;width:calc(100% - 36px)}
+
+  footer{padding:8px 16px 16px;text-align:center;color:#5c675f;font-size:14px}
+  @media (max-width:400px){header h1{font-size:18px;white-space:nowrap}header h1 small{display:none}.logo{width:40px;height:40px}}
   .sr{position:absolute;left:-9999px}
 </style>
 </head>
 <body>
+<div class="band" aria-hidden="true"></div>
 <header>
-  <h1>অসমীয়া <span aria-hidden="true">→</span> English<small>Speak Assamese, read English</small></h1>
-  <button id="voiceBtn" class="iconbtn" aria-pressed="true" aria-label="Read English aloud: on">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">অ</div>
+    <h1>অসমীয়া <span aria-hidden="true">→</span> English<small>Speak Assamese, read English</small></h1>
+  </div>
+  <button id="installBtn" class="iconbtn" type="button" hidden aria-label="Install app on this phone">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+    <span>ডাউনলোড</span>
+  </button>
+  <button id="voiceBtn" class="iconbtn" type="button" aria-pressed="true" aria-label="Read English aloud: on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
     <span id="voiceTxt">Voice</span>
   </button>
 </header>
@@ -101,53 +150,63 @@
 <main>
   <div id="msg" role="alert"></div>
 
-  <div id="hint" aria-live="polite"><span class="as"><b>কওক</b> বুটামটো টিপক আৰু অসমীয়াত কওক।</span>Press the green button and speak in Assamese.</div>
+  <div id="hint" class="card" aria-live="polite">
+    <span class="as">অসমীয়াত কওক, ইংৰাজীত পঢ়ক।</span>
+    <span class="en">Speak Assamese, read the English.</span>
+    <ol class="steps">
+      <li><span class="n">১</span><span>সেউজীয়া <b>কওক</b> বুটামটো টিপক<small>Press the green button</small></span></li>
+      <li><span class="n">২</span><span>অসমীয়াত কথা কওক<small>Speak in Assamese</small></span></li>
+      <li><span class="n">৩</span><span>শেষ হ'লে আকৌ টিপক<small>Press again when you finish</small></span></li>
+    </ol>
+  </div>
 
   <section class="card" id="heardCard" hidden>
-    <div class="label">আপুনি কোৱা / You said</div>
-    <div id="heard"></div>
+    <div class="label">আপুনি কোৱা · You said</div>
+    <div id="heard" lang="as"></div>
     <button type="button" id="fixBtn">শুদ্ধ কৰক · Fix a word</button>
   </section>
 
   <section class="card" id="engCard" hidden>
     <div class="label">English</div>
-    <div id="english" aria-live="polite"></div>
+    <div id="english" lang="en" aria-live="polite"></div>
     <div id="badge"></div>
     <div id="alt" hidden><div class="label">Another way to read it</div><div id="altText"></div></div>
   </section>
 
   <div id="stage">
-    <button id="mic" aria-label="Speak Assamese">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>
+    <button id="mic" type="button" aria-label="Speak Assamese">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg>
       <span class="txt"><span class="big" id="micBig">কওক</span>
       <span class="small" id="micSmall">Tap and speak</span></span>
     </button>
     <div class="row">
-      <button class="btn" id="againBtn" disabled>আকৌ শুনক<small>Hear it again</small></button>
-      <button class="btn" id="clearBtn" disabled>মচক<small>Clear</small></button>
+      <button class="btn" type="button" id="againBtn" disabled>আকৌ শুনক<small>Hear it again</small></button>
+      <button class="btn" type="button" id="clearBtn" disabled>মচক<small>Clear</small></button>
     </div>
   </div>
 
-  <details id="typeBox">
-    <summary>টাইপ কৰক / Type instead</summary>
-    <textarea id="typed" lang="as" placeholder="অসমীয়াত লিখক…" aria-label="Type Assamese text"></textarea>
-    <button class="btn primary" id="typedBtn">অনুবাদ কৰক<small>Translate</small></button>
-  </details>
+  <div class="more">
+    <details id="typeBox">
+      <summary><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></span><span class="t">টাইপ কৰক<small>Type instead</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <textarea id="typed" lang="as" placeholder="অসমীয়াত লিখক…" aria-label="Type Assamese text"></textarea>
+      <button class="btn primary" type="button" id="typedBtn">অনুবাদ কৰক<small>Translate</small></button>
+    </details>
 
-  <details id="glBox">
-    <summary>মোৰ শব্দ / My words</summary>
-    <p style="font-size:16px;color:var(--muted);margin:8px 0">Names or words that come out wrong. Type the Assamese word and the English you want.</p>
-    <input id="glA" lang="as" placeholder="অসমীয়া শব্দ" aria-label="Assamese word" style="width:100%;font:inherit;font-size:20px;padding:10px;border:2px solid var(--line);border-radius:12px;margin-bottom:8px">
-    <input id="glE" placeholder="English" aria-label="English meaning" style="width:100%;font:inherit;font-size:20px;padding:10px;border:2px solid var(--line);border-radius:12px;margin-bottom:8px">
-    <button class="btn primary" id="glAdd">যোগ কৰক<small>Add</small></button>
-    <ul class="hist" id="glList"></ul>
-  </details>
+    <details id="glBox">
+      <summary><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zm0 0A2 2 0 0 0 6 22h13"/><path d="M9 8h6"/></svg></span><span class="t">মোৰ শব্দ<small>My words</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <p class="note">Names or words that come out wrong. Type the Assamese word and the English you want.</p>
+      <input id="glA" class="field" lang="as" placeholder="অসমীয়া শব্দ" aria-label="Assamese word">
+      <input id="glE" class="field" placeholder="English" aria-label="English meaning">
+      <button class="btn primary" type="button" id="glAdd">যোগ কৰক<small>Add</small></button>
+      <ul class="hist" id="glList"></ul>
+    </details>
 
-  <details id="histBox">
-    <summary>আগৰবোৰ / Earlier</summary>
-    <ul class="hist" id="histList"></ul>
-    <button id="histClear" class="btn" style="margin-top:10px;min-height:48px;font-size:16px">সকলো মচক<small>Delete all</small></button>
-  </details>
+    <details id="histBox">
+      <summary><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><span class="t">আগৰবোৰ<small>Earlier</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+      <ul class="hist" id="histList"></ul>
+      <button id="histClear" class="btn" type="button">সকলো মচক<small>Delete all</small></button>
+    </details>
+  </div>
 </main>
 <footer>Needs internet. Nothing is saved online.</footer>
 

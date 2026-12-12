@@ -388,6 +388,19 @@
   window.addEventListener('online', hideMsg);
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = function () {};
 
+  // ---------- download (install the app on the phone) ----------
+  var installBtn = $('installBtn'), installEvt = null;
+  MSG.install = ['ফোনত এপ ৰাখক', 'In Chrome, tap the ⋮ menu at the top right, then "Install app" or "Add to Home screen".'];
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (!standalone) installBtn.hidden = false;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; installBtn.hidden = false; });
+  window.addEventListener('appinstalled', function () { installEvt = null; installBtn.hidden = true; hideMsg(); });
+  installBtn.addEventListener('click', function () {
+    if (!installEvt) { showMsg('install'); return; }
+    installEvt.prompt();
+    installEvt.userChoice.then(function (c) { if (c && c.outcome === 'accepted') installBtn.hidden = true; installEvt = null; }, function () {});
+  });
+
   renderVoice(); renderHist(); renderGloss(); setState('idle'); checkServer();
   if (!SR) { els.mic.setAttribute('title', 'Voice is not supported in this browser'); }
 
