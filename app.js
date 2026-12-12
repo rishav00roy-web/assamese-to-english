@@ -428,7 +428,10 @@
   });
 
   // ---------- microphone permission: ask on first open, explain when blocked ----------
+  var VERSION = 'v7';
   function showPerm(st) {
+    var label = { granted: 'allowed', denied: 'blocked', prompt: 'not asked yet' }[st] || st;
+    $('status').textContent = VERSION + ' · Mic: ' + label + (useServer ? ' · Bhashini' : '');
     els.permCard.hidden = st === 'granted';
     els.permHelp.hidden = st !== 'denied';
     if (st === 'denied') { try { els.permCard.scrollIntoView({ block: 'start' }); } catch (e) {} }
