@@ -62,6 +62,7 @@ async function getConfig(fetchFn, e) {
   try {
     return await configCall(fetchFn, e);
   } catch (err) {
+    err.stage = 'config';
     if (!e.inferenceKey) throw err;
     console.error('bhashini config failed, using inference key:', err.message);
     return (cached = directConfig(e));
@@ -147,7 +148,8 @@ async function handler(req, res, fetchFn) {
       try { return res.status(200).json(await recognise(fetchFn, e, audio)); } catch (err2) { err = err2; }
     }
     console.error('bhashini asr failed:', err.message, err.detail || '');
-    return res.status(502).json({ error: 'asr' });
+    // reason without secrets, so failures can be read from the phone or curl
+    return res.status(502).json({ error: 'asr', stage: err.stage || 'compute', status: err.status || null, why: String(err.detail || err.message || '').replace(/[A-Za-z0-9_\-]{24,}/g, '***').slice(0, 200) });
   }
 }
 

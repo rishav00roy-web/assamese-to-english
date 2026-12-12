@@ -96,7 +96,7 @@ const CONFIG = {
   await mod.handler({ method: 'POST', headers: {}, body: { audio: 'UklGRg==' } }, res, async () => reply(500, {}));
   console.error = origErr;
   assert.strictEqual(res.code, 502);
-  assert.deepStrictEqual(res.body, { error: 'asr' });
+  assert.strictEqual(res.body.error, 'asr');
 
   // inference key alone: no config call, straight to the compute URL with the default Assamese service
   delete process.env.BHASHINI_USER_ID; delete process.env.BHASHINI_API_KEY;
