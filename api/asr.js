@@ -73,21 +73,23 @@ async function getConfig(fetchFn, e) {
 async function configCall(fetchFn, e) {
   let last;
   for (const id of e.pipelines) {
-    try { return await configOne(fetchFn, e, id); } catch (err) { last = err; }
+    for (const withLang of [true, false]) {
+      try { return await configOne(fetchFn, e, id, withLang); } catch (err) { last = err; }
+    }
   }
   throw last;
 }
 
-async function configOne(fetchFn, e, pipelineId) {
+async function configOne(fetchFn, e, pipelineId, withLang) {
   const d = await postJson(fetchFn, CONFIG_URL, { userID: e.userId, ulcaApiKey: e.apiKey }, {
-    pipelineTasks: [{ taskType: 'asr', config: { language: { sourceLanguage: 'as' } } }],
+    pipelineTasks: [withLang ? { taskType: 'asr', config: { language: { sourceLanguage: 'as' } } } : { taskType: 'asr' }],
     pipelineRequestConfig: { pipelineId }
   }, 15000);
   const ep = d && d.pipelineInferenceAPIEndPoint;
   const key = ep && ep.inferenceApiKey;
   const task = ((d && d.pipelineResponseConfig) || []).find((x) => x && x.taskType === 'asr');
   const cfgs = (task && task.config) || [];
-  const asCfg = cfgs.find((c) => c && c.language && c.language.sourceLanguage === 'as') || cfgs[0];
+  const asCfg = cfgs.find((c) => c && c.language && c.language.sourceLanguage === 'as') || (withLang ? cfgs[0] : null);
   const serviceId = e.service || (asCfg && asCfg.serviceId);
   if (!ep || !ep.callbackUrl || !key || !key.value || !serviceId) {
     const err = new Error('bad config response');
