@@ -8,7 +8,8 @@
 'use strict';
 
 const CONFIG_URL = 'https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline';
-const DEFAULT_PIPELINE = '64392f96daac500b55c543cd';
+// MeitY first, then AI4Bharat: Bhashini answers "No supported tasks" when a pipeline lacks Assamese ASR
+const DEFAULT_PIPELINES = ['64392f96daac500b55c543cd', '643930aa521a4b1ba0f4c41d'];
 const INFER_URL = 'https://dhruva-api.bhashini.gov.in/services/inference/pipeline';
 const DEFAULT_ASR = 'bhashini/ai4bharat/conformer-multilingual-asr'; // lists Assamese
 const MAX_B64 = 3 * 1024 * 1024; // about 90 s of 16 kHz WAV; Vercel's body limit is 4.5 MB
@@ -19,7 +20,7 @@ function env() {
   return {
     userId: process.env.BHASHINI_USER_ID || '',
     apiKey: process.env.BHASHINI_API_KEY || '',
-    pipelineId: process.env.BHASHINI_PIPELINE_ID || DEFAULT_PIPELINE,
+    pipelines: process.env.BHASHINI_PIPELINE_ID ? [process.env.BHASHINI_PIPELINE_ID] : DEFAULT_PIPELINES,
     service: process.env.BHASHINI_ASR_SERVICE || '',
     inferenceKey: process.env.BHASHINI_INFERENCE_KEY || ''
   };
@@ -70,9 +71,17 @@ async function getConfig(fetchFn, e) {
 }
 
 async function configCall(fetchFn, e) {
+  let last;
+  for (const id of e.pipelines) {
+    try { return await configOne(fetchFn, e, id); } catch (err) { last = err; }
+  }
+  throw last;
+}
+
+async function configOne(fetchFn, e, pipelineId) {
   const d = await postJson(fetchFn, CONFIG_URL, { userID: e.userId, ulcaApiKey: e.apiKey }, {
     pipelineTasks: [{ taskType: 'asr', config: { language: { sourceLanguage: 'as' } } }],
-    pipelineRequestConfig: { pipelineId: e.pipelineId }
+    pipelineRequestConfig: { pipelineId }
   }, 15000);
   const ep = d && d.pipelineInferenceAPIEndPoint;
   const key = ep && ep.inferenceApiKey;
@@ -82,7 +91,7 @@ async function configCall(fetchFn, e) {
   const serviceId = e.service || (asCfg && asCfg.serviceId);
   if (!ep || !ep.callbackUrl || !key || !key.value || !serviceId) {
     const err = new Error('bad config response');
-    err.detail = 'no Assamese ASR service in pipeline ' + e.pipelineId;
+    err.detail = 'no Assamese ASR service in pipeline ' + pipelineId;
     throw err;
   }
   cached = { at: Date.now(), url: ep.callbackUrl, authName: key.name || 'Authorization', authValue: key.value, serviceId };
@@ -122,7 +131,7 @@ async function handler(req, res, fetchFn) {
   const e = env();
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
-    return res.status(200).json({ configured: isConfigured(e) });
+    return res.status(200).json({ configured: isConfigured(e), userKeys: !!(e.userId && e.apiKey), inferenceKey: !!e.inferenceKey });
   }
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');

@@ -32,7 +32,7 @@ const CONFIG = {
   delete process.env.BHASHINI_USER_ID; delete process.env.BHASHINI_API_KEY;
   let res = fakeRes();
   await mod.handler({ method: 'GET', headers: {} }, res, fetchOk);
-  assert.deepStrictEqual(res.body, { configured: false });
+  assert.strictEqual(res.body.configured, false);
   res = fakeRes();
   await mod.handler({ method: 'POST', headers: {}, body: { audio: 'AAAA' } }, res, fetchOk);
   assert.strictEqual(res.code, 503);
@@ -40,7 +40,7 @@ const CONFIG = {
   process.env.BHASHINI_USER_ID = 'U'; process.env.BHASHINI_API_KEY = 'K';
   res = fakeRes();
   await mod.handler({ method: 'GET', headers: {} }, res, fetchOk);
-  assert.deepStrictEqual(res.body, { configured: true });
+  assert.strictEqual(res.body.configured, true);
 
   // happy path: config then compute, Assamese service picked, keys in the right headers
   mod._reset(); calls = [];
@@ -104,7 +104,7 @@ const CONFIG = {
   mod._reset(); calls = [];
   res = fakeRes();
   await mod.handler({ method: 'GET', headers: {} }, res, fetchOk);
-  assert.deepStrictEqual(res.body, { configured: true });
+  assert.strictEqual(res.body.configured, true);
   res = fakeRes();
   await mod.handler({ method: 'POST', headers: {}, body: { audio: 'UklGRg==' } }, res, fetchOk);
   assert.strictEqual(res.code, 200);
@@ -127,7 +127,7 @@ const CONFIG = {
   console.error = origErr;
   assert.strictEqual(res.code, 200);
   assert.strictEqual(res.body.text, 'হয়');
-  assert.strictEqual(calls[1].headers.Authorization, 'IK');
+  assert.strictEqual(calls.find((c) => c.url.includes('dhruva')).headers.Authorization, 'IK');
   delete process.env.BHASHINI_INFERENCE_KEY;
 
   console.log('asr_test: all passed');
